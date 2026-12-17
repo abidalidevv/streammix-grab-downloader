@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StreamMix IDM</title>
+  <style>
+    body {
+      margin: 0;
+      width: 360px;
+      background: #0b0f19;
+      color: #e2e8f0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .head h3 { margin: 0; font-size: 15px; }
+    .status {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .on { background: #064e3b; color: #6ee7b7; }
+    .off { background: #7f1d1d; color: #fca5a5; }
+    .box {
+      background: #121826;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .url-preview {
+      font-size: 11.5px;
+      color: #94a3b8;
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+    .row { display: flex; gap: 6px; align-items: center; }
+    select, button {
+      border-radius: 6px;
+      font-size: 12px;
+      padding: 7px 10px;
+      border: 1px solid #334155;
+    }
+    select { background: #0f172a; color: #e2e8f0; }
+    button {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .sec-title { font-size: 11px; color: #94a3b8; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0;
+      border-top: 1px solid #1e293b;
+      font-size: 12px;
+    }
+    .item:first-child { border-top: none; }
+    .item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+    .mini-btn { flex: 0 0 auto; padding: 4px 8px; font-size: 11px; }
+    .msg { font-size: 11.5px; color: #38bdf8; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <h3>StreamMix IDM</h3>
+    <span id="conn-badge" class="status off">Checking...</span>
+  </div>
+
+  <div class="box">
+    <div class="sec-title">Current Tab Video</div>
+    <div id="tab-url" class="url-preview">Loading...</div>
+    <div class="row">
+      <select id="pop-quality">
+        <option value="1080p" selected>1080p MP4</option>
+        <option value="720p">720p MP4</option>
+        <option value="best">Best Max</option>
+        <option value="audio">Audio .m4a</option>
+        <option value="slice45">45s Slice</option>
+      </select>
+      <button id="btn-dl-page" type="button">Download Page Video</button>
+    </div>
+    <div id="pop-msg" class="msg"></div>
+  </div>
+
+  <div class="box">
+    <div class="sec-title">Sniffed Streams (<span id="stream-cnt">0</span>)</div>
+    <div id="streams-list" style="font-size:11.5px; color:#94a3b8;">Play a video to capture streams.</div>
+  </div>
+
+  <div class="box" style="margin-bottom:0;">
+    <div class="sec-title">Recent Downloads</div>
+    <div id="jobs-list" style="font-size:11.5px; color:#94a3b8;">No active downloads.</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

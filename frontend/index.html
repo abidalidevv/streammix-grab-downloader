@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamMix Grab — Media Downloader</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="window-shell">
+    <!-- Top Toolbar -->
+    <header class="toolbar">
+      <div class="toolbar-left">
+        <div class="app-mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"/>
+          </svg>
+        </div>
+        <div class="app-title-group">
+          <h1>StreamMix Grab</h1>
+          <span class="version-tag">v1.1 • yt-dlp + Deno + FFmpeg</span>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <button id="btn-cookies-modal" class="tool-btn" type="button">
+          Cookies <span id="cookies-pill" class="badge-muted">Optional</span>
+        </button>
+        <button id="btn-logs-modal" class="tool-btn" type="button">Logs</button>
+        <button id="btn-open-folder" class="tool-btn tool-btn-accent" type="button">Open Folder</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Input & Controls Panel -->
+      <section class="panel input-panel">
+        <form id="dl-form" class="dl-form">
+          <div class="url-bar">
+            <div id="instant-platform-badge" class="domain-chip hidden" title="Detected Source">
+              <span id="instant-platform-icon"></span>
+              <span id="instant-platform-text"></span>
+            </div>
+            <input id="dl-url" type="url" placeholder="Paste YouTube, Twitch, Instagram, Facebook, or X link..." required autocomplete="off">
+            <button id="btn-probe" type="button" class="btn-subtle">Inspect</button>
+            <button id="btn-start-dl" type="submit" class="btn-action">Download</button>
+          </div>
+
+          <div class="options-strip">
+            <div class="opt-group">
+              <label for="dl-quality">Format</label>
+              <select id="dl-quality">
+                <option value="1080p" selected>1080p MP4 (H.264)</option>
+                <option value="720p">720p MP4 (Fast)</option>
+                <option value="best">Best Available</option>
+                <option value="audio">Audio Only (.m4a)</option>
+              </select>
+            </div>
+
+            <div class="opt-group">
+              <label for="dl-mode">Mode</label>
+              <select id="dl-mode">
+                <option value="full" selected>Full Video</option>
+                <option value="slice">Time Slice</option>
+              </select>
+            </div>
+
+            <div class="opt-group slice-only hidden">
+              <label for="dl-start">Start (s)</label>
+              <input id="dl-start" type="number" min="0" value="0" step="1" class="num-input">
+            </div>
+
+            <div class="opt-group slice-only hidden">
+              <label for="dl-slice-sec">Length (s)</label>
+              <input id="dl-slice-sec" type="number" min="5" max="3600" value="45" step="5" class="num-input">
+            </div>
+
+            <div class="opt-spacer"></div>
+            <div class="meta-hint">4 parallel workers • 8x chunks • <code>Platform_Title_Date.mp4</code></div>
+          </div>
+
+          <!-- Auto-Inspect Preview Strip -->
+          <div id="probe-card" class="probe-strip hidden">
+            <img id="probe-thumb" alt="" class="probe-thumb hidden">
+            <div class="probe-info">
+              <div id="probe-title" class="probe-title"></div>
+              <div class="probe-sub">
+                <span id="probe-platform" class="tag-pill">Source</span>
+                <span id="probe-duration" class="tag-pill">00:00</span>
+                <span id="probe-uploader" class="probe-uploader"></span>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Save Path Bar -->
+        <div class="path-bar">
+          <span class="path-label">Save to</span>
+          <input id="save-dir-input" type="text" class="path-input" placeholder="Desktop\Downloads">
+          <button id="btn-browse-folder" type="button" class="btn-subtle btn-xs">Browse</button>
+          <button id="btn-save-folder" type="button" class="btn-subtle btn-xs">Apply</button>
+          <button id="btn-reset-folder" type="button" class="btn-link btn-xs">Reset</button>
+        </div>
+      </section>
+
+      <!-- Two-Column Queue & Library -->
+      <div class="split-grid">
+        <section class="panel list-panel">
+          <div class="panel-header">
+            <h2>Queue</h2>
+            <button id="btn-clear-jobs" class="btn-link btn-xs" type="button">Clear finished</button>
+          </div>
+          <div id="jobs-list" class="scroll-list">
+            <div class="empty-state">No active downloads. Paste any supported URL above.</div>
+          </div>
+        </section>
+
+        <section class="panel list-panel">
+          <div class="panel-header">
+            <h2>Library <span id="lib-count" class="count-pill">0</span></h2>
+            <button id="btn-refresh-lib" class="btn-link btn-xs" type="button">Refresh</button>
+          </div>
+          <div id="lib-list" class="scroll-list">
+            <div class="empty-state">No files in folder yet.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Video Preview Modal -->
+  <div id="modal-player" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-bar">
+        <span id="player-title" class="modal-title">Preview</span>
+        <button id="btn-close-player" class="btn-subtle btn-xs" type="button">Close</button>
+      </div>
+      <video id="player-video" controls class="video-frame"></video>
+    </div>
+  </div>
+
+  <!-- Cookies Modal -->
+  <div id="modal-cookies" class="modal hidden">
+    <div class="modal-dialog">
+      <div class="modal-bar">
+        <span class="modal-title">Authentication Cookies (cookies.txt)</span>
+        <button id="btn-close-cookies" class="btn-subtle btn-xs" type="button">Close</button>
+      </div>
+      <p class="modal-desc">Upload Netscape-format <code>cookies.txt</code> for private Instagram/Facebook posts or YouTube rate-limit bypass.</p>
+      <div class="cookies-row">
+        <input id="cookies-file" type="file" accept=".txt">
+        <button id="btn-upload-cookies" class="btn-action btn-xs" type="button">Upload</button>
+        <button id="btn-del-cookies" class="btn-danger btn-xs hidden" type="button">Remove</button>
+      </div>
+      <div id="cookies-info" class="modal-desc"></div>
+    </div>
+  </div>
+
+  <!-- Logs Modal -->
+  <div id="modal-logs" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-bar">
+        <span class="modal-title">System Logs</span>
+        <button id="btn-close-logs" class="btn-subtle btn-xs" type="button">Close</button>
+      </div>
+      <pre id="logs-pre" class="log-view"></pre>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

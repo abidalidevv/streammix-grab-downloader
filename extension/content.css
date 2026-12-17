@@ -1,0 +1,51 @@
+.sm-idm-tray {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 4px 6px !important;
+  background: rgba(11, 15, 25, 0.92) !important;
+  border: 1px solid #3b82f6 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55) !important;
+  font-family: "Segoe UI", system-ui, sans-serif !important;
+  backdrop-filter: blur(6px) !important;
+  transition: opacity 0.15s ease !important;
+}
+.sm-idm-tray.sm-idm-hidden {
+  display: none !important;
+}
+.sm-idm-tray.sm-idm-ok {
+  border-color: #10b981 !important;
+}
+.sm-idm-tray.sm-idm-err {
+  border-color: #ef4444 !important;
+}
+.sm-idm-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: linear-gradient(135deg, #2563eb, #06b6d4) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 6px !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  line-height: 1.2 !important;
+}
+.sm-idm-btn:hover {
+  filter: brightness(1.1) !important;
+}
+.sm-idm-sel {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+  border: 1px solid #334155 !important;
+  border-radius: 6px !important;
+  padding: 4px 6px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}

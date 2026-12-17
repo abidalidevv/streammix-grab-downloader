@@ -1,0 +1,19 @@
+# Runtime data & user files
+data/
+*.part
+*.part.*
+*.log
+
+# Large binaries (>100 MB GitHub limit)
+bin/*.exe
+bin/*.dll
+
+# Python / PyInstaller artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+.DS_Store
+Thumbs.db
